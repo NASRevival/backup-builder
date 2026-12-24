@@ -1,0 +1,3 @@
+*
+!run-qemu.sh
+!preseed.cfg

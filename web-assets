@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+docker build -t nasrevival-assets - < Dockerfile.assets >&2
+docker run --rm --network none nasrevival-assets tar -C / -cf - \
+  usr/share/javascript/proxmox-backup usr/share/pve-xtermjs \
+  usr/share/javascript/proxmox-widget-toolkit usr/share/javascript/extjs \
+  usr/share/javascript/qrcodejs

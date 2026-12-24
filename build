@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+tree=$(realpath "${1:?configured PBS tree}")
+shift
+case "$(sed -n 2p "$tree/lab/profile")" in
+    x86_64-unknown-linux-gnu) stage=amd64 ;;
+    arm-unknown-linux-gnueabihf) stage=cross ;;
+    *) echo "Unsupported target" >&2; exit 2 ;;
+esac
+image=${PBS_IMAGE:-nasrevival-build:$stage}
+if [[ -z ${PBS_IMAGE:-} ]]; then
+    context=$(mktemp -d)
+    trap 'rm -rf "$context"' EXIT
+    install -Dm644 "$tree/debian/control" "$context/debian/control"
+    docker build -f "$here/Dockerfile" --target "$stage" -t "$image" "$context"
+fi
+mkdir -p "$tree/target/arm-lab"
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+    -v "$tree:/src" -w /src --entrypoint /src/lab/arm-build/cargo "$image" "$@"
