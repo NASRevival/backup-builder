@@ -36,4 +36,20 @@ ENV PKG_CONFIG_LIBDIR=
 ENV HOST_PKG_CONFIG_LIBDIR=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
 ENV PKG_CONFIG_LIBDIR_arm_unknown_linux_gnueabihf=/usr/lib/arm-linux-gnueabihf/pkgconfig:/usr/share/pkgconfig
 ENV CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUNNER="qemu-arm -cpu cortex-a15,neon=off,vfp-d32=off -E LD_LIBRARY_PATH=/usr/lib/arm-linux-gnueabihf -L /usr/arm-linux-gnueabihf"
+FROM amd64 AS armel
+RUN rustup target add armv5te-unknown-linux-gnueabi \
+ && dpkg --add-architecture armel \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      gcc-arm-linux-gnueabi g++-arm-linux-gnueabi libc6-dev-armel-cross qemu-user \
+      librust-portable-atomic-dev libssl-dev:armel libacl1-dev:armel libudev-dev:armel \
+      libfuse3-dev:armel liblzma-dev:armel libzstd-dev:armel libsystemd-dev:armel \
+      libsgutils2-dev:armel libpam0g-dev:armel libapt-pkg-dev:armel nettle-dev:armel \
+      libcrypt-dev:armel uuid-dev:armel libbz2-dev:armel \
+ && rm -rf /var/lib/apt/lists/*
+ENV PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_LIBDIR=""
+ENV HOST_PKG_CONFIG_LIBDIR=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
+ENV PKG_CONFIG_LIBDIR_armv5te_unknown_linux_gnueabi=/usr/lib/arm-linux-gnueabi/pkgconfig:/usr/share/pkgconfig
+ENV CARGO_TARGET_ARMV5TE_UNKNOWN_LINUX_GNUEABI_RUNNER="qemu-arm -cpu arm926 -E LD_LIBRARY_PATH=/usr/lib/arm-linux-gnueabi -L /usr/arm-linux-gnueabi"
+
 FROM amd64 AS default-build
